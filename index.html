@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Edu Villagrande v8.1</title>
+    
+    <!-- PWA: CONFIGURACIÓN PARA INSTALAR APP -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3413/3413535.png">
+    
+    <!-- MANIFIESTO (Permite la descarga) -->
+    <link rel="manifest" href='data:application/manifest+json;base64,ewogICJuYW1lIjogIkVkdSBWaWxsYWdyYW5kZSIsCiAgInNob3J0X25hbWUiOiAiRWR1VmlsbGEiLAogICJzdGFydF91cmwiOiAiLyIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2YzZjRmNiIsCiAgInRoZW1lX2NvbG9yIjogIiMwZjE3MmEiLAogICJpY29ucyI6IFt7CiAgICAic3JjIjogImh0dHBzOi8vY2RuLWljb25zLXBuZy5mbGF0aWNvbi5jb20vNTEyLzM0MTMvMzQxMzUzNS5wbmciLAogICAgInNpemVzIjogIjUxMng1MTIiLAogICAgInR5cGUiOiAiaW1hZ2UvcG5nIgogIH1dCn0='>
+
+    <!-- Tailwind & Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        body { -webkit-tap-highlight-color: transparent; background-color: #f3f4f6; }
+        
+        /* Animaciones */
+        .fade-in { animation: fadeIn 0.3s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Modal de Login (Siempre encima) */
+        #loginModal { backdrop-filter: blur(8px); background-color: rgba(15, 23, 42, 0.98); z-index: 10000; }
+        
+        /* Menú Móvil */
+        #mobileMenu {
+            transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            max-height: 0; opacity: 0; overflow: hidden;
+        }
+        #mobileMenu.open { max-height: 100vh; opacity: 1; }
+        
+        .shake { animation: shake 0.5s; border-color: #ef4444 !important; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25%, 75% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
+    </style>
+</head>
+<body class="font-sans antialiased h-screen flex flex-col overflow-hidden text-slate-800 bg-gray-50">
+
+    <!-- === 1. PANTALLA DE LOGIN (MODAL) === -->
+    <div id="loginModal" class="fixed inset-0 flex items-center justify-center p-4"> <!-- Quitamos 'hidden' por defecto -->
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[95vh] border-t-8 border-blue-900">
+            <div class="bg-blue-900 p-6 text-center shrink-0">
+                <h2 class="text-3xl font-bold text-white tracking-wide mb-1">Edu Villagrande</h2>
+                <p class="text-blue-200 text-xs font-bold tracking-widest uppercase">Versión 8.1 - Instalable</p>
+            </div>
+            
+            <div class="p-5 overflow-y-auto custom-scroll flex-1">
+                <div class="mb-5 bg-blue-50 p-4 rounded-xl border border-blue-200 shadow-sm">
+                    <h3 class="text-blue-900 font-bold text-sm mb-3 flex items-center gap-2"><i class="fas fa-id-card text-lg"></i> Datos de Ingreso</h3>
+                    <div class="grid grid-cols-1 gap-3">
+                        <div><label class="block text-xs font-bold text-gray-600 mb-1 uppercase">Nombre Completo</label><input type="text" id="teacherNameInput" class="w-full border-gray-400 rounded-lg p-3 text-base border focus:ring-2 focus:ring-blue-900"></div>
+                        <div><label class="block text-xs font-bold text-gray-600 mb-1 uppercase">Asignatura</label><input type="text" id="subjectInput" class="w-full border-gray-400 rounded-lg p-3 text-base border focus:ring-2 focus:ring-blue-900"></div>
+                    </div>
+                </div>
+
+                <p class="text-center text-xs text-gray-500 mb-3 font-bold uppercase tracking-wider">Seleccione su Grupo</p>
+
+                <div class="space-y-4">
+                    <!-- BOTONES GRUPOS -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="ingresar('6-7-1')" class="p-3 border rounded-xl hover:bg-blue-50 shadow text-center active:scale-95 transition-transform"><span class="block font-bold text-blue-700 text-lg">6-7-1</span></button>
+                        <button onclick="ingresar('6-7-2')" class="p-3 border rounded-xl hover:bg-blue-50 shadow text-center active:scale-95 transition-transform"><span class="block font-bold text-blue-700 text-lg">6-7-2</span></button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="ingresar('8-9-1')" class="p-2 border rounded-xl hover:bg-purple-50 shadow text-center active:scale-95 transition-transform"><span class="block font-bold text-purple-700">8-9-1</span></button>
+                        <button onclick="ingresar('8-9-2')" class="p-2 border rounded-xl hover:bg-purple-50 shadow text-center active:scale-95 transition-transform"><span class="block font-bold text-purple-700">8-9-2</span></button>
+                        <button onclick="ingresar('8-9-3')" class="p-2 border rounded-xl hover:bg-purple-50 shadow text-center active:scale-95 transition-transform"><span class="block font-bold text-purple-700">8-9-3</span></button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="ingresar('10-11-1')" class="p-3 border rounded-xl hover:bg-green-50 shadow text-center active:scale-95 transition-transform"><span class="block font-bold text-green-700">10-11-1</span></button>
+                        <button onclick="ingresar('10-11-2')" class="p-3 border rounded-xl hover:bg-yellow-50 shadow text-center active:scale-95 transition-transform"><span class="block font-bold text-yellow-700">10-11-2</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- === 2. BARRA SUPERIOR FIJA (NAVBAR) === -->
+    <header class="bg-slate-900 text-white h-16 fixed top-0 left-0 right-0 z-50 shadow-lg flex items-center justify-between px-4 md:px-8">
+        
+        <!-- Izquierda: Menú Móvil + Logo -->
+        <div class="flex items-center gap-4">
+            <button onclick="toggleMenu()" class="md:hidden p-2 rounded-lg hover:bg-slate-800 text-white text-2xl"><i class="fas fa-bars"></i></button>
+            <div>
+                <span class="font-bold text-lg leading-none tracking-wide block">Edu Villagrande</span>
+                <span class="text-[10px] text-blue-300 font-bold uppercase tracking-wider block" id="headerSubtitle">Panel</span>
+            </div>
+        </div>
+
+        <!-- Centro: Navegación Desktop -->
+        <div class="hidden md:flex gap-2">
+            <button onclick="nav('asistencia')" id="btn-desk-asistencia" class="px-4 py-2 rounded hover:bg-slate-700 text-sm font-bold text-gray-300 transition-colors">Asistencia</button>
+            <button onclick="nav('notas')" id="btn-desk-notas" class="px-4 py-2 rounded hover:bg-slate-700 text-sm font-bold text-gray-300 transition-colors">Notas</button>
+            <button onclick="nav('comportamiento')" id="btn-desk-comportamiento" class="px-4 py-2 rounded hover:bg-slate-700 text-sm font-bold text-gray-300 transition-colors">Reportes</button>
+            <button onclick="nav('estudiantes')" id="btn-desk-estudiantes" class="px-4 py-2 rounded hover:bg-slate-700 text-sm font-bold text-gray-300 transition-colors">Estudiantes</button>
+        </div>
+
+        <!-- Derecha: Perfil + Salir -->
+        <div class="flex items-center gap-3">
+            <div class="hidden sm:block text-right">
+                <p class="text-xs font-bold text-white leading-tight" id="headerName">...</p>
+                <p class="text-[10px] text-gray-400" id="headerGroup">...</p>
+            </div>
+            <!-- BOTÓN SALIR (Hard Reset) -->
+            <button type="button" onclick="salirDelSistema()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-2 rounded shadow flex items-center gap-1 active:scale-95 transition-transform">
+                <i class="fas fa-power-off"></i> <span class="hidden md:inline">SALIR</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- === 3. MENÚ MÓVIL DESPLEGABLE === -->
+    <div id="mobileMenu" class="fixed top-16 left-0 right-0 bg-slate-800 z-40 border-b-4 border-blue-600 shadow-2xl md:hidden">
+        <div class="p-4 grid grid-cols-2 gap-3">
+            <button onclick="nav('asistencia'); toggleMenu()" class="p-3 rounded bg-slate-700 text-white border border-slate-600 text-center active:scale-95"><i class="fas fa-clipboard-check text-xl mb-1 text-blue-400 block"></i>Asistencia</button>
+            <button onclick="nav('notas'); toggleMenu()" class="p-3 rounded bg-slate-700 text-white border border-slate-600 text-center active:scale-95"><i class="fas fa-marker text-xl mb-1 text-purple-400 block"></i>Notas</button>
+            <button onclick="nav('comportamiento'); toggleMenu()" class="p-3 rounded bg-slate-700 text-white border border-slate-600 text-center active:scale-95"><i class="fas fa-exclamation-circle text-xl mb-1 text-yellow-400 block"></i>Reportes</button>
+            <button onclick="nav('estudiantes'); toggleMenu()" class="p-3 rounded bg-slate-700 text-white border border-slate-600 text-center active:scale-95"><i class="fas fa-user-plus text-xl mb-1 text-green-400 block"></i>Estudiantes</button>
+        </div>
+        <div class="px-4 pb-4 border-t border-slate-700 pt-3">
+            <a href="https://docs.google.com/spreadsheets/d/1ZJJSrPuDN7Ea_PA3k7YufbW_n2SLVBl2NDCf_UKK0tc/edit?usp=sharing" target="_blank" class="block text-center text-sm text-blue-300 py-2 border border-slate-600 rounded bg-slate-900 active:bg-slate-800">Ver Base de Datos</a>
+        </div>
+    </div>
+
+    <!-- === 4. CONTENIDO PRINCIPAL === -->
+    <main class="flex-1 overflow-y-auto pt-20 pb-20 px-4 md:px-8 w-full custom-scroll">
+        <div class="max-w-4xl mx-auto">
+            
+            <div class="mb-4 flex justify-between items-center">
+                <h2 class="text-2xl font-black text-gray-800" id="pageTitle">Panel</h2>
+                <div class="text-[10px] font-bold text-green-700 bg-green-100 px-2 py-1 rounded border border-green-200">ONLINE</div>
+            </div>
+
+            <!-- VISTA ASISTENCIA -->
+            <div id="view-asistencia" class="fade-in">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-20">
+                    <div class="p-4 bg-gray-50 border-b flex flex-col gap-2">
+                        <label class="text-xs font-bold text-gray-500 uppercase">Fecha</label>
+                        <input type="date" id="dateAsistencia" class="w-full p-2 border rounded">
+                    </div>
+                    <div id="listAsistencia" class="divide-y divide-gray-100"></div>
+                    <div class="p-4 bg-white border-t sticky bottom-0 shadow-lg">
+                        <button onclick="enviar('asistencia')" id="btnAsist" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg shadow active:scale-95 transition-transform">Guardar Asistencia</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA NOTAS -->
+            <div id="view-notas" class="hidden fade-in">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-6">
+                    <div class="p-4 bg-gray-50 border-b space-y-3">
+                        <input type="text" id="notaActividad" placeholder="Nombre Actividad (Ej: Examen)" class="w-full p-2 border rounded">
+                        <input type="date" id="dateNotas" class="w-full p-2 border rounded">
+                    </div>
+                    <div class="overflow-x-auto"><table class="w-full text-sm"><tbody id="listNotas"></tbody></table></div>
+                    <div class="p-4 border-t sticky bottom-0 bg-white">
+                        <button onclick="enviar('notas')" id="btnNotas" class="w-full bg-indigo-600 text-white font-bold py-3 rounded-lg shadow active:scale-95 transition-transform">Guardar Notas</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA REPORTES -->
+            <div id="view-comportamiento" class="hidden fade-in">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4 space-y-3">
+                    <input type="date" id="dateReporte" class="w-full p-2 border rounded">
+                    <select id="selEstReporte" class="w-full p-2 border rounded bg-white"><option>Estudiante...</option></select>
+                    <select id="selTipoReporte" class="w-full p-2 border rounded bg-white"><option value="positivo">🟢 Positivo</option><option value="conducta">🔴 Conducta</option><option value="tardanza">🟠 Tardanza</option></select>
+                    <textarea id="txtReporte" rows="3" placeholder="Observación..." class="w-full p-2 border rounded"></textarea>
+                    <button onclick="enviar('reporte')" id="btnReporte" class="w-full bg-orange-500 text-white font-bold py-3 rounded-lg shadow active:scale-95 transition-transform">Registrar</button>
+                </div>
+                <div id="historialReportes" class="space-y-2"></div>
+            </div>
+
+            <!-- VISTA ESTUDIANTES -->
+            <div id="view-estudiantes" class="hidden fade-in">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4 flex gap-2">
+                    <input type="text" id="newStudentName" placeholder="Nombre completo" class="flex-1 p-2 border rounded">
+                    <button onclick="agregarEstudiante()" id="btnNewEst" class="bg-blue-600 text-white px-4 rounded font-bold active:scale-95 transition-transform"><i class="fas fa-plus"></i></button>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+                    <h3 class="font-bold text-gray-700 border-b pb-2 mb-2">Lista del Grupo <span id="countEst" class="bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded-full">0</span></h3>
+                    <div id="listGestion" class="space-y-2"></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- NOTIFICACIÓN -->
+    <div id="toast" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 translate-y-24 opacity-0 transition-all duration-300 z-[10000] bg-gray-800 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-2">
+        <i class="fas fa-check-circle text-green-400"></i> <span id="toastMsg">Guardado</span>
+    </div>
+
+    <script>
+        // === CONFIGURACIÓN ===
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxK2leLgFhY0xv7iWTrKwvhQVnL_jE0-i2Kqx5hum2YS58En8GWFKlZ-7DgNxKjw480/exec";
+        
+        let sesion = { docente: "", materia: "", clase: "" };
+        let listaEstudiantes = [];
+        let estadoAsistencia = {};
+
+        const baseDatos = {
+            "6-7-1": [ { id: 101, nombre: "Andrade, Luis", avatar: "L", color: "bg-blue-500" }, { id: 102, nombre: "Bernal, Sofia", avatar: "S", color: "bg-pink-500" } ],
+            "6-7-2": [ { id: 201, nombre: "Espinosa, Juan", avatar: "J", color: "bg-indigo-500" } ],
+            "8-9-1": [ { id: 301, nombre: "Herrera, Diego", avatar: "D", color: "bg-blue-600" } ],
+            "8-9-2": [ { id: 401, nombre: "Jimenez, Carlos", avatar: "C", color: "bg-green-600" } ],
+            "8-9-3": [ { id: 501, nombre: "Mendez, Rosa", avatar: "R", color: "bg-red-600" } ],
+            "10-11-1": [ { id: 601, nombre: "Ortiz, Fernando", avatar: "F", color: "bg-indigo-600" } ],
+            "10-11-2": [ { id: 701, nombre: "Ramirez, Samuel", avatar: "S", color: "bg-orange-500" } ]
+        };
+
+        // === INICIO ===
+        window.onload = () => {
+            // Fechas hoy
+            const hoy = new Date().toISOString().split('T')[0];
+            document.getElementById('dateAsistencia').value = hoy;
+            document.getElementById('dateNotas').value = hoy;
+            document.getElementById('dateReporte').value = hoy;
+
+            // Recuperar sesión si existe
+            if(localStorage.getItem('edu_docente')) {
+                document.getElementById('teacherNameInput').value = localStorage.getItem('edu_docente');
+                document.getElementById('subjectInput').value = localStorage.getItem('edu_materia');
+            }
+        };
+
+        // === FUNCIONES PRINCIPALES ===
+        
+        function ingresar(grupo) {
+            const docente = document.getElementById('teacherNameInput').value.trim();
+            const materia = document.getElementById('subjectInput').value.trim();
+
+            if(!docente || !materia) {
+                alert("Falta Nombre o Asignatura"); return;
+            }
+
+            // Guardar sesión
+            sesion = { docente, materia, clase: grupo };
+            localStorage.setItem('edu_docente', docente);
+            localStorage.setItem('edu_materia', materia);
+
+            // Cargar estudiantes (Local o Base)
+            const localData = localStorage.getItem(`edu_lista_${grupo}`);
+            listaEstudiantes = localData ? JSON.parse(localData) : (baseDatos[grupo] || []);
+            
+            // Inicializar estados
+            estadoAsistencia = {};
+            listaEstudiantes.forEach(e => estadoAsistencia[e.id] = 'Presente');
+
+            // Actualizar Interfaz
+            document.getElementById('headerName').innerText = docente;
+            document.getElementById('headerGroup').innerText = `${materia} - ${grupo}`;
+            document.getElementById('headerSubtitle').innerText = grupo;
+            
+            // Ocultar Login
+            document.getElementById('loginModal').style.display = 'none';
+            renderizarTodo();
+        }
+
+        // --- FUNCIÓN SALIR REPARADA (RESET TOTAL) ---
+        function salirDelSistema() {
+            // 1. Borrar almacenamiento local
+            localStorage.removeItem('edu_docente');
+            localStorage.removeItem('edu_materia');
+            
+            // 2. Limpiar variables en memoria
+            sesion = {}; listaEstudiantes = [];
+            
+            // 3. Forzar UI al estado inicial
+            document.getElementById('loginModal').style.display = 'flex';
+            document.getElementById('teacherNameInput').value = "";
+            document.getElementById('subjectInput').value = "";
+            document.getElementById('mobileMenu').classList.remove('open');
+            
+            // 4. Recargar suavemente por si acaso
+            setTimeout(() => { window.location.href = window.location.href; }, 100);
+        }
+
+        function toggleMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('open');
+        }
+
+        function nav(vista) {
+            // Ocultar todas
+            ['asistencia', 'notas', 'comportamiento', 'estudiantes'].forEach(v => {
+                document.getElementById('view-' + v).classList.add('hidden');
+                // Estilos desktop
+                const btn = document.getElementById('btn-desk-' + v);
+                if(btn) { btn.classList.remove('bg-slate-700', 'text-white'); btn.classList.add('text-gray-300'); }
+            });
+            
+            // Mostrar actual
+            document.getElementById('view-' + vista).classList.remove('hidden');
+            const activeBtn = document.getElementById('btn-desk-' + vista);
+            if(activeBtn) { activeBtn.classList.add('bg-slate-700', 'text-white'); activeBtn.classList.remove('text-gray-300'); }
+            
+            document.getElementById('pageTitle').innerText = vista.charAt(0).toUpperCase() + vista.slice(1);
+        }
+
+        // === RENDERIZADO ===
+        function renderizarTodo() {
+            const listAsist = document.getElementById('listAsistencia');
+            const listNotas = document.getElementById('listNotas');
+            const selRep = document.getElementById('selEstReporte');
+            const listGest = document.getElementById('listGestion');
+            
+            listAsist.innerHTML = ''; listNotas.innerHTML = ''; selRep.innerHTML = '<option>Seleccione...</option>'; listGest.innerHTML = '';
+            document.getElementById('countEst').innerText = listaEstudiantes.length;
+
+            listaEstudiantes.forEach(est => {
+                // Asistencia
+                const estado = estadoAsistencia[est.id];
+                const color = estado === 'Presente' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700';
+                listAsist.innerHTML += `
+                <div class="flex justify-between items-center p-4 hover:bg-gray-50">
+                    <span class="font-bold">${est.nombre}</span>
+                    <button onclick="toggleEstado(${est.id})" id="btn_${est.id}" class="px-4 py-2 rounded font-bold text-xs border ${color}">${estado.toUpperCase()}</button>
+                </div>`;
+
+                // Notas
+                listNotas.innerHTML += `
+                <tr class="border-b"><td class="p-3">${est.nombre}</td>
+                <td class="p-2"><input type="number" id="nota_${est.id}" class="w-16 border rounded p-1 text-center font-bold" placeholder="-"></td>
+                <td class="p-2"><input type="text" id="obs_${est.id}" class="w-full border rounded p-1" placeholder="..."></td></tr>`;
+
+                // Reporte
+                selRep.innerHTML += `<option value="${est.nombre}">${est.nombre}</option>`;
+
+                // Gestión
+                listGest.innerHTML += `<div class="p-2 border-b text-sm font-bold text-gray-700">${est.nombre}</div>`;
+            });
+        }
+
+        function toggleEstado(id) {
+            const btn = document.getElementById(`btn_${id}`);
+            if (estadoAsistencia[id] === 'Presente') {
+                estadoAsistencia[id] = 'Ausente';
+                btn.className = "px-4 py-2 rounded font-bold text-xs border bg-red-100 text-red-700";
+                btn.innerText = "AUSENTE";
+            } else {
+                estadoAsistencia[id] = 'Presente';
+                btn.className = "px-4 py-2 rounded font-bold text-xs border bg-green-100 text-green-700";
+                btn.innerText = "PRESENTE";
+            }
+        }
+
+        // === ENVÍO ===
+        function enviar(tipo) {
+            const btnId = tipo === 'asistencia' ? 'btnAsist' : (tipo === 'notas' ? 'btnNotas' : 'btnReporte');
+            const btn = document.getElementById(btnId);
+            const txtOriginal = btn.innerText;
+            let data = {};
+
+            // Validaciones
+            if(tipo === 'notas' && !document.getElementById('notaActividad').value) return alert("Falta actividad");
+            if(tipo === 'reporte' && !document.getElementById('selEstReporte').value) return alert("Falta estudiante");
+
+            // Preparar Data
+            if(tipo === 'asistencia') {
+                data = listaEstudiantes.map(e => ({
+                    fecha: document.getElementById('dateAsistencia').value,
+                    clase: sesion.clase, docente: sesion.docente, asignatura: sesion.materia,
+                    nombre: e.nombre, estado: estadoAsistencia[e.id]
+                }));
+            } else if (tipo === 'notas') {
+                data = listaEstudiantes.map(e => ({
+                    fecha: document.getElementById('dateNotas').value,
+                    clase: sesion.clase, docente: sesion.docente, asignatura: sesion.materia,
+                    actividad: document.getElementById('notaActividad').value,
+                    nombre: e.nombre,
+                    nota: document.getElementById(`nota_${e.id}`).value,
+                    obs: document.getElementById(`obs_${e.id}`).value
+                }));
+            } else if (tipo === 'reporte') {
+                data = {
+                    fecha: document.getElementById('dateReporte').value,
+                    clase: sesion.clase, docente: sesion.docente, asignatura: sesion.materia,
+                    estudiante: document.getElementById('selEstReporte').value,
+                    tipo: document.getElementById('selTipoReporte').value,
+                    nota: document.getElementById('txtReporte').value
+                };
+                // Visual
+                document.getElementById('historialReportes').innerHTML = `<div class="bg-blue-50 p-2 rounded text-sm mb-2 border"><b>${data.estudiante}</b>: ${data.nota}</div>` + document.getElementById('historialReportes').innerHTML;
+                document.getElementById('txtReporte').value = '';
+            }
+
+            btn.disabled = true; btn.innerText = "Enviando...";
+
+            fetch(WEB_APP_URL, {
+                method: 'POST', mode: 'no-cors',
+                headers: {'Content-Type': 'text/plain'},
+                body: JSON.stringify({ action: tipo, datos: data })
+            }).then(() => {
+                toast("Guardado Exitoso");
+            }).finally(() => {
+                setTimeout(() => { btn.disabled = false; btn.innerText = txtOriginal; }, 1000);
+            });
+        }
+
+        function agregarEstudiante() {
+            const nombre = document.getElementById('newStudentName').value;
+            if(!nombre) return;
+            const nuevo = { id: Date.now(), nombre, avatar: "N", color: "bg-gray-500" };
+            listaEstudiantes.push(nuevo);
+            estadoAsistencia[nuevo.id] = 'Presente';
+            
+            // Guardar local
+            localStorage.setItem(`edu_lista_${sesion.clase}`, JSON.stringify(listaEstudiantes));
+            
+            // Enviar nube
+            fetch(WEB_APP_URL, {
+                method: 'POST', mode: 'no-cors', headers: {'Content-Type':'text/plain'},
+                body: JSON.stringify({ action: 'nuevo_estudiante', datos: { clase: sesion.clase, estudiante: nuevo, docente: sesion.docente } })
+            });
+
+            document.getElementById('newStudentName').value = '';
+            renderizarTodo();
+            toast("Estudiante Agregado");
+        }
+
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            t.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 3000);
+        }
+    </script>
+</body>
+</html>
